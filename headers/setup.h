@@ -82,7 +82,8 @@ static void load_transition_models(const Options& opt) {
         std::vector<CompoundExitModelHost> exit_models(N_STATES);
         std::vector<CompoundTransitionModelHost> transitions(N_STATES * N_STATES);
 
-        load_compound_exit_data(exit_models[0], opt.lambda);
+        load_compound_exit_data(exit_models[0], opt.lambda, opt.w_phero, opt.w_food,
+                                opt.w_phero_set, opt.w_food_set);
         upload_compound_exit_model(exit_models.data());
         sync_and_check();
 

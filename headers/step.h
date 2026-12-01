@@ -18,6 +18,7 @@ static void log_step(HostState& host, Streams& out, int worm_count) {
         host.states_step[j]            = a.state;
         host.neighbors_step[j]         = a.n_neighbors;
         neighbor_sum += a.n_neighbors;
+        host.intake_step[j] = a.total_food_consumed;
     }
 
     if (!LEAN_LOG) {
@@ -25,6 +26,7 @@ static void log_step(HostState& host, Streams& out, int worm_count) {
         fwrite(host.positions_step.data(), sizeof(float), worm_count * 3, out.positions);
     }
     fwrite(host.neighbors_step.data(), sizeof(int),   worm_count,     out.neighbors);
+    fwrite(host.intake_step.data(), sizeof(float), worm_count, out.intake);
     host.mean_neighbors.push_back(neighbor_sum / worm_count);
 
     if (ANIMAL_TYPE == 0) {

@@ -153,7 +153,6 @@ __global__ void initAgents(Agent* agents, curandState* states, unsigned long see
             agents[id].y = curand_uniform(&states[id]) * HEIGHT;
         }
 
-
         //generate angle in the range [-pi, pi]
         agents[id].angle =(2.0f * curand_uniform(&states[id]) - 1.0f) * M_PI;
         agents[id].speed = 0.0f;

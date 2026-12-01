@@ -25,6 +25,7 @@ namespace outfile {
     constexpr const char* FOOD_EATEN       = "food_eaten.dat";
     constexpr const char* POSITIONS        = "positions_b.dat";
     constexpr const char* PARAMS           = "simulation_parameters.json";
+    constexpr const char* INTAKE           = "food_intake.dat";
 }
 
 static std::string out_path(const Options& opt, const std::string& name) {
@@ -42,7 +43,8 @@ static std::string run_dir(const Options& opt, int run) {
     snprintf(l,  sizeof(l),  "%.2f", opt.lambda);
     return opt.out_dir + "/im" + std::to_string(opt.integration_model) + "/" +
            condition_name(opt.condition) + "/" + std::to_string(opt.worm_count) +
-           "w/lambda_" + l + "/wphero_" + wp + "/wfood_" + wf + "/run_" + std::to_string(run);
+            "w/lambda_" + l + "/run_" + std::to_string(run);
+           //"w/lambda_" + l + "/wphero_" + wp + "/wfood_" + wf + "/run_" + std::to_string(run);
 }
 
 static std::string positions_path(const Options& opt) {

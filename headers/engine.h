@@ -32,7 +32,7 @@ int engine(int argc, char* argv[]) {
     IntegrationModel probe;
     if (!lookup_baseline(opt, probe)) return 1;
 
-    const int N_ENSEMBLE = opt.run_idx >= 0 ? 1 : 5;
+    const int N_ENSEMBLE = opt.run_idx >= 0 ? 1 : 10;
     std::vector<double> run_means, run_fracs, run_intakes;
     const int n_runs = opt.out_given ? N_ENSEMBLE : 1;
 

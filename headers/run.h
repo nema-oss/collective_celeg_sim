@@ -82,6 +82,7 @@ static bool run_once(const Options& opt, double& mean_neighbors,
     Streams out;
     out.neighbors = open_agent_stream(sink(opt, outfile::NEIGHBORS).c_str(), n_logged, opt.worm_count);
     out.food_grid = open_grid_stream(sink(opt, outfile::FOOD_GRID).c_str(), N_STEPS, GRID_N);
+    out.intake = open_agent_stream(sink(opt, outfile::INTAKE).c_str(), n_logged, opt.worm_count);
     if (!LEAN_LOG) {
         out.agent_grid = open_grid_stream(sink(opt, outfile::AGENT_COUNT_GRID).c_str(), N_STEPS, GRID_N);
         out.phi_grid   = open_grid_stream(sink(opt, outfile::PHEROMONE_GRID).c_str(), N_STEPS, GRID_N);

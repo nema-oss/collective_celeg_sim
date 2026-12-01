@@ -21,6 +21,7 @@ struct Options {
     Condition   condition         = Condition::Off;
     float       w_phero           = 0.5f;
     float       w_food            = 0.5f;
+    bool w_phero_set = false, w_food_set = false; //if they are provided via CLI
     std::string out_dir           = "/sim";
 
     bool replay() const { return agent_id >= 0 && ENABLE_DETERMINISTIC_REPLAY; }
@@ -76,7 +77,8 @@ static Options parse_options(int argc, char* argv[]) {
         else if (is_flag(argc, argv, i, "--agent"))      opt.agent_id          = atoi(argv[++i]);
         else if (is_flag(argc, argv, i, "--run-idx"))    opt.run_idx           = atoi(argv[++i]);
         else if (is_flag(argc, argv, i, "--im"))         opt.integration_model = atoi(argv[++i]);
-        else if (is_flag(argc, argv, i, "--w-phero"))    opt.w_phero           = atof(argv[++i]);
+        else if (is_flag(argc, argv, i, "--w-phero")) { opt.w_phero = atof(argv[++i]); opt.w_phero_set = true; }
+        else if (is_flag(argc, argv, i, "--w-food"))  { opt.w_food  = atof(argv[++i]); opt.w_food_set  = true; }
         else if (is_flag(argc, argv, i, "--cond")) {
             if (!parse_condition(argv[++i], opt.condition)) {
                 fprintf(stderr, "unknown condition: %s\n", argv[i]);
@@ -87,7 +89,6 @@ static Options parse_options(int argc, char* argv[]) {
         else if (is_flag(argc, argv, i, "--tol-nu"))   opt.tol_nu   = atof(argv[++i]);
         else if (is_flag(argc, argv, i, "--tol-fc"))   opt.tol_fc   = atof(argv[++i]);
         else if (is_flag(argc, argv, i, "--patience")) opt.patience = atoi(argv[++i]);
-        else if (is_flag(argc, argv, i, "--w-food")) opt.w_food = atof(argv[++i]);
     }
     return opt;
 }

@@ -661,15 +661,30 @@ __global__ void moveAgents(Agent* agents, curandState* local_state, int worm_cou
         draw_speed_angle(sp_on_food, agents[agent_id].initial_state_duration, &local_rng, &speed_on_food, &angle_change_on_food);
         //if(agent_state==1 && (fabsf(angle_change)<1.5f || fabsf(angle_change_on_food)<1.5f)) printf("agent=%d t=%d STATE %d [OFF] dtheta=%f, speed=%f; [ON] dtheta=%f, speed=%f\n", agent_id, timestep, agent_state, angle_change, speed, angle_change_on_food, speed_on_food);
 
-        float food_level = food_grid[cell_x * GRID_N + cell_y];
-        float* cell = &food_grid[cell_x * GRID_N + cell_y];
         float c = c_cfg.food_consumption;
-        float old = atomicAdd(cell, -c);
-        float eaten = fminf(fmaxf(old, 0.0f), c);
-        if (eaten < c)
-            atomicAdd(cell, c - eaten);   // give back what wasn't there
+        float* cell = &food_grid[cell_x * GRID_N + cell_y];
+
+        int* addr = reinterpret_cast<int*>(cell);
+        int assumed, old_int;
+        float old, new_val;
+
+        do {
+            assumed = *addr;
+            old = fmaxf(__int_as_float(assumed), 0.0f);
+
+            new_val = fmaxf(0.0f, old - c);
+
+            old_int = atomicCAS(addr, assumed, __float_as_int(new_val));
+
+        } while (old_int != assumed);
+
+        float eaten = old - new_val;
+
         agents[agent_id].food_consumed = eaten;
         agents[agent_id].total_food_consumed += eaten;
+
+        float food_level = food_grid[cell_x * GRID_N + cell_y];
+        food_level = fmaxf(0.0f, food_level);
         speed = food_level * speed_on_food + (1.0f-food_level) * speed;
         //speed *= 0.001f;
         float mu_score = 0.2f, std_score = 0.14f;//0.547f; -> all off-food worms
@@ -888,6 +903,11 @@ __global__ void updateAgentStateConstant(Agent* agents, curandState* rng_states,
 
 }
 
+__device__ float integrate(float dphi_star, float food01, float w_food, float w_phero)
+{
+    return w_food * food01 + w_phero * dphi_star;
+}
+
 __global__ void updateAgentStateCollective(
         Agent* agents,
         curandState* rng_states,
@@ -906,10 +926,11 @@ __global__ void updateAgentStateCollective(
     float dphi = (phi - agents[agent_id].previous_phi) / DT;
     agents[agent_id].previous_phi = phi;
     //float dphi_star  = (dphi - m->mean_dphi) / m->std_dphi;
+    float dphi_star = (dphi - integration_model->mean_dphi) / integration_model->std_dphi;
     float integrated_signal;
+    float sig_a = dphi_star, sig_d = dphi_star;
     if(c_cfg.integration_model==0 && c_cfg.food_amount>0.0f){
         //normalise dphi
-        float dphi_star = (dphi - integration_model->mean_dphi) / integration_model->std_dphi;
         float food_level = get_local_pheromone(agents[agent_id], food_grid);
         //project food [0,1] -> dphi [R]
         //food_level = integration_model->min_dphi + food_level * (integration_model->max_dphi-integration_model->min_dphi);
@@ -920,8 +941,22 @@ __global__ void updateAgentStateCollective(
         //de-normalize for L1/L2(dphi)
         integrated_signal = integration_model->w_food * food_level + integration_model->w_phero * dphi_star;
         //integrated_signal = dphi;
+        if (TRANSITION_TYPE == 1) {
+            sig_a = integrate(dphi_star, food_level,
+                              d_compound_exit_models.w_food_agg,  d_compound_exit_models.w_phero_agg);
+            sig_d = integrate(dphi_star, food_level,
+                              d_compound_exit_models.w_food_disp, d_compound_exit_models.w_phero_disp);
+        } else {
+            sig_a = sig_d = integrate(dphi_star, food_level,
+                                      integration_model->w_food, integration_model->w_phero);
+        }
     } else{
         integrated_signal = dphi;
+        sig_a = sig_d = dphi;
+
+    }
+    if(CONTROL){
+        sig_a = sig_d = 0.0f;
     }
 
     if(agents[agent_id].state_duration>1 && agents[agent_id].state==2){
@@ -932,8 +967,8 @@ __global__ void updateAgentStateCollective(
                 const TransitionModel& exit_agg  = d_compound_exit_models.aggregation_model[agents[agent_id].state];
                 const TransitionModel& exit_disp = d_compound_exit_models.dispersal_model[agents[agent_id].state];
 
-                float z_exit_agg  = exit_agg.coeff  * integrated_signal + exit_agg.intercept;
-                float z_exit_disp = exit_disp.coeff * integrated_signal + exit_disp.intercept;
+                float z_exit_agg  = exit_agg.coeff  * sig_a + exit_agg.intercept;
+                float z_exit_disp = exit_disp.coeff * sig_d + exit_disp.intercept;
 
                 float p_exit_agg  = exit_agg.height  / (1.0f + expf(-z_exit_agg));
                 float p_exit_disp = exit_disp.height / (1.0f + expf(-z_exit_disp));
@@ -943,7 +978,7 @@ __global__ void updateAgentStateCollective(
         else{
                 TransitionModel exit_model = d_exit_models[agents[agent_id].state];
 
-            float z_exit = exit_model.coeff * integrated_signal + exit_model.intercept;
+            float z_exit = exit_model.coeff * sig_a + exit_model.intercept;
             p_exit = exit_model.height / (1.0f + expf(-z_exit));
         }
 
@@ -990,8 +1025,8 @@ __global__ void updateAgentStateCollective(
                 p_irr += p[i];
                 p_r_raw[i] = 0.0f;
             } else {
-                float z_agg = model_agg.coeff * integrated_signal + model_agg.intercept;
-                float z_disp = model_disp.coeff * integrated_signal + model_disp.intercept;
+                float z_agg  = model_agg.coeff  * sig_a + model_agg.intercept;
+                float z_disp = model_disp.coeff * sig_d + model_disp.intercept;
 
                 float val_agg = model_agg.height / (1.0f + expf(-z_agg));
                 float val_disp = model_disp.height / (1.0f + expf(-z_disp));
@@ -1011,7 +1046,7 @@ __global__ void updateAgentStateCollective(
                 p_irr += p[i];
                 p_r_raw[i] = 0.0f;
             } else {
-                float z = model.coeff * integrated_signal + model.intercept;
+                float z      = model.coeff      * sig_a + model.intercept;
                 float height = model.height;
                 float val = height / (1.0f + expf(-z));
 

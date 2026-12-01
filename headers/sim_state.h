@@ -64,6 +64,7 @@ struct HostState {
     std::vector<int>    agent_count_grid;
     std::vector<float>  pheromone_grid;
     std::vector<float>  food_grid;
+    std::vector<float> intake_step;
 
     explicit HostState(int worm_count)
             : agents(worm_count),
@@ -72,7 +73,7 @@ struct HostState {
               dphi_step(worm_count),
               neighbors_step(worm_count),
               agent_count_grid(GRID_N * GRID_N),
-              pheromone_grid(GRID_N * GRID_N),
+              pheromone_grid(GRID_N * GRID_N), intake_step(worm_count),
               food_grid(GRID_N * GRID_N) {}
 };
 
@@ -83,10 +84,11 @@ struct Streams {
     FILE* states     = nullptr;
     FILE* agent_grid = nullptr;
     FILE* phi_grid   = nullptr;
+    FILE* intake = nullptr;
 
 
     void close() {
-        for (FILE* f : {positions, states, neighbors, agent_grid, phi_grid, food_grid})
+        for (FILE* f : {positions, states, neighbors, agent_grid, phi_grid, food_grid, intake})
             if (f) fclose(f);
     }
 };
