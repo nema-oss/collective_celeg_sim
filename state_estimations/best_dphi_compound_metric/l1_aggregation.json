@@ -1,0 +1,13 @@
+{
+  "2": {
+    "p_off_food": 0.0,
+    "tau": -1,
+    "model_coeff": -0.020216506283577997,
+    "model_intercept": -2.3892645164439834,
+    "model_height": 0.9822600370020524,
+    "mean": 0,
+    "std": 1,
+    "p_relevant": 0,
+    "sign": 1
+  }
+}

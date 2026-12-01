@@ -1,0 +1,107 @@
+{
+  "0": {
+    "0": {
+      "p_off_food": 0.0,
+      "tau": -1,
+      "model_coeff": -0.02699425703229982,
+      "model_intercept": -2.499936402426983,
+      "model_height": 1.0,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    },
+    "1": {
+      "p_off_food": 0.3951612903225806,
+      "tau": -1,
+      "model_coeff": 0.01124955760731568,
+      "model_intercept": -0.36301543978996786,
+      "model_height": 0.28270281920011553,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    },
+    "2": {
+      "p_off_food": 0.6048387096774194,
+      "tau": -1,
+      "model_coeff": -0.02225500555683713,
+      "model_intercept": 1.6108829486057985,
+      "model_height": 1.8619053179079277,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    }
+  },
+  "1": {
+    "0": {
+      "p_off_food": 0.06286836935166994,
+      "tau": -1,
+      "model_coeff": -0.016214928943435077,
+      "model_intercept": -2.3809458175060545,
+      "model_height": 1.1079239077226575,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    },
+    "1": {
+      "p_off_food": 0.0,
+      "tau": -1,
+      "model_coeff": -0.004136102543505309,
+      "model_intercept": 0.938949070406748,
+      "model_height": 1.0,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    },
+    "2": {
+      "p_off_food": 0.93713163064833,
+      "tau": -1,
+      "model_coeff": 0.024956521221805254,
+      "model_intercept": 1.814960821732118,
+      "model_height": 1.6134363572694892,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    }
+  },
+  "2": {
+    "0": {
+      "p_off_food": 0.16787003610108303,
+      "tau": -1,
+      "model_coeff": -0.004207794014428674,
+      "model_intercept": -2.168513520582754,
+      "model_height": 0.12532571745542354,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    },
+    "1": {
+      "p_off_food": 0.8321299638989169,
+      "tau": -1,
+      "model_coeff": 0.0006640929719415982,
+      "model_intercept": -1.938876485932095,
+      "model_height": 0.007747278190592399,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    },
+    "2": {
+      "p_off_food": 0.0,
+      "tau": -1,
+      "model_coeff": -0.025558691939673105,
+      "model_intercept": 1.667417689646192,
+      "model_height": 1.0,
+      "mean": 0,
+      "std": 1,
+      "p_relevant": 0,
+      "sign": 1
+    }
+  }
+}
